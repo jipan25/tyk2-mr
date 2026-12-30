@@ -1,0 +1,11 @@
+# R and command-line tools required for optional R verification and read alignment steps
+# R (tested with R 4.3.3):
+#   - coloc (>= 5.2.3)
+#   - data.table
+#
+# Command-line tools (optional, required only for upstream extraction / native-read alignment):
+#   - tabix (htslib; override binary path via TABIX_BIN if not on PATH)
+#   - minimap2 (>= 2.24)
+#   - samtools
+#   - node (>= 18, for JavaScript metadata/count parsers)
+#   - GRCh38 primary assembly FASTA (set GRCH38_FASTA env var for local_recheck/realign.py)

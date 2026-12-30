@@ -1,40 +1,43 @@
-# TYK2-MR
+# TYK2–RA RNA Evidence Reassessment (`r7` Analysis Code)
 
-Code and derived results for a focused analysis of TYK2 molecular signals in rheumatoid arthritis. The related manuscript is **TYK2 molecular signals in rheumatoid arthritis: expression-proxy Mendelian randomization and RNA-event colocalization** (author: Ziqi Yuan; unpublished at this release). The repository account is a hosting/maintenance identity, not a substitute for manuscript authorship. No article DOI or acceptance is claimed.
+Analysis and verification scripts accompanying the manuscript:
 
-## Reproduce the core calculations
+> **From a shared genetic signal to a splice junction: reassessing RNA evidence at the *TYK2* locus in rheumatoid arthritis**  
+> Author: Ziqi Yuan (Department of Rheumatology and Immunology, Heping Hospital Affiliated to Changzhi Medical College, Changzhi, Shanxi, China)
 
-Use Python3.10-3.12 (tested with Python3.11.14 and NumPy1.26.1; the pinned NumPy release is not intended for newer Python versions):
+This repository/package contains **clean, portable analysis code and documentation** for the `r7` revision (replacing the earlier `v0.1.0` MR-only release, which does not cover the long-read, synovial, native-monocyte-read, GEUVADIS, and MacroMap junction analyses).
 
-```sh
-python3 -m venv .venv
-source .venv/bin/activate
-python3 -m pip install -r requirements.txt
-python3 scripts/reproduce.py
-```
+## Package Structure
 
-The command verifies input hashes and recalculates two FinnGen diagonal IVW estimates, ten leave-one-out estimates, two external-EUR covariance sensitivities, four UKB extraction/harmonization routes, 72 colocalization posterior comparisons and the selected event-model contrast. Outputs are written to `outputs/`; supplied inputs are never modified.
+| Directory | Scope | Key Scripts |
+| :--- | :--- | :--- |
+| `scripts/01_signal_colocalization/` | eQTL Catalogue r8 extraction, GAinS L1 signal-level colocalization, imputation-quality retention, and matched-window sensitivity (Python + independent R `coloc` verification) | `analyse.py`, `matched.py`, `verify.R`, `extract.py`, `screen.py` |
+| `scripts/02_long_read_structure/` | Ordered internal splice-junction comparison across txrevise, TRAILS, and `GSE202329` long-read immune-cell models | `check.py`, `trails.py`, `compare.py`, `lymph.py`, `order.py` |
+| `scripts/03_synovial_and_geuvadis/` | Synovial biopsy (`GSE89408`, `GSE97165`) junction detection and population-stratified GEUVADIS / 1000 Genomes `P1104A` carrier comparison | `validate.py`, `control.py`, `check.py`, `fetch.py`, `query.js` |
+| `scripts/04_native_monocyte_reads/` | `GSE297994` native monocyte RNA alignment, 8-bp anchor counting, anchor sensitivity, and post-hoc local path realignment (`local_recheck/`) | `pipeline.py`, `count.py`, `final_qc.py`, `anchor_diagnostic.py`, `local_recheck/realign.py` |
+| `scripts/05_macromap_context/` | MacroMap 24-condition `rs34536443` / exon 23–25 junction audit and matched 106-pair denominator comparison | `counts.js`, `public_region.js`, `macro.py`, `marker.py` |
+| `scripts/06_figures_and_verification/` | Publication figure generation (Figures 1–4) and automated numerical/consistency verifiers | `figures.py`, `verify_results.py`, `verify_offline.py` |
 
-Posterior reproduction uses **derived sufficient statistics**, not redistributed full variant-level FinnGen Bayes factors. It tests the posterior arithmetic but does not repeat variant alignment, fine-mapping fitting or credible-set construction. The original variant-level implementations are retained under `analysis/` for use with upstream inputs; see [ANALYSIS.md](ANALYSIS.md). Do not interpret a successful numerical check as independent biological validation.
+## Environment Setup
 
-## Contents
+1. **Python** (tested with Python 3.11):
+   ```sh
+   python3 -m venv .venv
+   source .venv/bin/activate
+   python3 -m pip install -r requirements.txt
+   ```
+2. **R and CLI tools** (for optional `coloc` R cross-checks, `tabix` extraction, and native-read alignment): see [ENVIRONMENT_R.txt](ENVIRONMENT_R.txt).
+3. **Environment variables** (portable overrides; no local workstation paths are hardcoded):
+   - `TABIX_BIN`: path to `tabix` binary if not on `PATH` (used by `03_synovial_and_geuvadis/fetch.py` and `05_macromap_context/marker.py`).
+   - `GRCH38_FASTA`: path to `Homo_sapiens.GRCh38.dna.primary_assembly.fa.gz` (used by `04_native_monocyte_reads/local_recheck/realign.py`).
 
-- `data/tables/`: the28 numbered supplementary tables and Guide, exported as CSV.
-- `data/core/`: harmonized analytical values, LD matrix, expected results, event-model summaries and derived Bayes-factor sufficient statistics.
-- `data/ukb/`: targeted public-summary extraction/harmonization records for the fixed TYK2 instrument set.
-- `data/PROVENANCE.csv`: origin and SHA256 of selected analytical artifacts.
-- `data/QTL_SOURCE_URLS.csv`: upstream molecular-QTL locations without local workstation paths.
-- `data/EXTERNAL_FINE_MAPPING_INPUTS.json`: hashes of the non-redistributed, target-region fine-mapping inputs used to derive the sufficient statistics.
-- `analysis/`: original statistical/annotation implementations, with portable defaults where needed; external inputs and dependencies are required for those broader analyses.
+## Data Availability & Privacy Boundaries
 
-This release contains no manuscript draft, internal review records, author-confirmation workbook, credentials, personal genotypes or raw single-cell matrices. It is not a complete mirror of the original development workspace. Upstream retrieval and original single-cell processing are separate from the offline checks above.
+- All upstream datasets are publicly available from their original repositories; see [DATA_SOURCES.md](DATA_SOURCES.md) for accessions, release versions, URLs, and terms of use.
+- This package intentionally excludes third-party summary tables not cleared for redistribution, raw BAM/FASTQ alignments, read names/sequences, individual genotypes, sample linkage keys, credentials, and internal review records.
+- File integrity checksums for every file in this package are recorded in [MANIFEST.sha256](MANIFEST.sha256).
 
-## Scientific interpretation
+## Licensing and Disclosure
 
-Expression-proxy estimates are sensitive to LD assumptions and instrument selection. The selected RNA event shares the main RA signal, but signal sharing does not establish RNA mediation or separate RNA effects from P1104A protein effects. Synovial summaries are descriptive: one source pools11RA/oneOA participants and the other analyzed specimen comes from one RA donor. Comparative target counts do not rank efficacy or safety.
-
-## Licensing and attribution
-
-The existing [MIT license](LICENSE) applies to original project code. Third-party data, annotations and statistical values retain their upstream terms; **MIT does not relicense these data**. See [DATA_SOURCES.md](DATA_SOURCES.md) for sources, attribution and redistribution decisions. Upstream files whose redistribution terms were not established are not mirrored as raw datasets.
-
-Codex assisted code development and documentation; human responsibility for scientific interpretation remains with the author. Cite the original FinnGen, eQTLGen, eQTL Catalogue, GTEx, BLUEPRINT and single-cell publications when reusing the scientific results. A release tag identifies the version used for review.
+- Original code is licensed under the [MIT License](LICENSE). Third-party data and annotations retain their upstream licenses.
+- AI coding assistants were used to assist code structuring, verification scripts, and documentation; scientific decisions and interpretation remain the sole responsibility of the author.

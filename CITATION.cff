@@ -1,11 +1,19 @@
 cff-version: 1.2.0
-message: "Please cite this version of the analytical code and the original data resources listed in DATA_SOURCES.md."
+title: "TYK2-RA RNA Evidence Reassessment Analysis Code (r7)"
+message: "If you use these analysis scripts, please cite this repository and the original public datasets listed in DATA_SOURCES.md."
 type: software
-title: "TYK2-MR: reproducible molecular-signal analyses in rheumatoid arthritis"
 authors:
-  - name: "TYK2-MR contributors"
-version: 0.1.0
-date-released: 2026-10-28
-url: "https://github.com/jipan25/tyk2-mr"
-repository-code: "https://github.com/jipan25/tyk2-mr"
+  - family-names: Yuan
+    given-names: Ziqi
+    affiliation: "Department of Rheumatology and Immunology, Heping Hospital Affiliated to Changzhi Medical College, Changzhi, Shanxi, China"
+version: 0.2.0
+date-released: "2026-12-30"
 license: MIT
+repository-code: "https://github.com/jipan25/tyk2-mr"
+keywords:
+  - rheumatoid arthritis
+  - TYK2
+  - P1104A
+  - colocalization
+  - exon skipping
+  - long-read sequencing
